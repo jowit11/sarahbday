@@ -13,11 +13,11 @@
   }
   .stage {
     display: none; min-height: 100vh; flex-direction: column; align-items: center;
-    padding: 60px 16px; gap: 28px;
+    padding: 60px 16px 220px; gap: 28px;
   }
   .stage.active { display: flex; }
   @media (max-width: 480px) {
-    .stage { padding: 36px 14px; }
+    .stage { padding: 36px 14px 170px; }
     .box { padding: 22px 18px; }
     .box.small { padding: 32px 20px; }
     h1 { font-size: 20px; letter-spacing: 3px; }
@@ -67,6 +67,12 @@
     border: 0; border-radius: 8px; font: inherit; letter-spacing: 3px; cursor: pointer;
   }
   button.main:hover { background: #7a5cff; }
+  .golink {
+    display: block; margin-top: 4px; padding: 14px; background: #1f9d6b; color: #fff; text-decoration: none;
+    border-radius: 8px; letter-spacing: 3px; font-size: 14px; text-align: center;
+    box-shadow: 0 0 18px rgba(92,255,176,.35);
+  }
+  .golink:hover { background: #26b57d; }
   .msg { height: 20px; margin-top: 16px; font-size: 13px; }
   .shake { animation: shake .4s; }
   @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
@@ -95,23 +101,84 @@
     80%  { transform: translate(6px,-2px) skewX(-4deg); filter: none; clip-path: inset(30% 0 30% 0); }
     100% { transform: translate(0,0); clip-path: inset(0 0 0 0); }
   }
-  body.glitch { animation: bgflicker .2s steps(2) infinite; }
+  body.glitch .stage { animation: bgflicker .2s steps(2) infinite; }
   @keyframes bgflicker { 0% { filter: none; } 50% { filter: contrast(1.6) saturate(2); } 100% { filter: brightness(.6); } }
   body.freeze .cursor::after { animation: none; }
   body.dark #s3 .box { opacity: .15; transition: opacity .15s; }
+
+  /* ---------- Begrüßung ---------- */
+  #s0 h1 { animation: fadein 1.2s both; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .loader { width: min(360px, 80vw); height: 16px; padding: 2px; background: #0d0d18; border: 1px solid #3a3a5c; border-radius: 9px; }
+  .loader .bar { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #5b3fd9, #5cffb0); box-shadow: 0 0 12px rgba(92,255,176,.45); }
+  .pct { font-size: 13px; color: #8a8aa8; letter-spacing: 2px; margin-top: -12px; }
+
+  /* ---------- Figuren (Jo & Sarah) ---------- */
+  :root { --s: 4; }
+  #duo { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 15; pointer-events: none; }
+  .fig {
+    position: absolute; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom));
+    width: calc(var(--s) * 24px); margin-left: calc(var(--s) * -12px);
+    pointer-events: auto; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .fig .sprite { display: block; width: 100%; image-rendering: pixelated; animation: bob 1.6s steps(1) infinite; }
+  .fig.walking .sprite { animation: bob .36s steps(1) infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--s) * -1px)); } }
+  .mover.jump { animation: jump .5s ease-out 3; }
+  @keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--s) * -5px)); } }
+  .mover.hop { animation: hop .3s ease-out 1; }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--s) * -2px)); } }
+  .bubble {
+    position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%);
+    width: max-content; max-width: min(230px, 72vw); padding: 9px 12px;
+    background: #0d0d18; border: 2px solid #b9a8ff; border-radius: 8px;
+    color: #d6d6e7; font-size: 13px; line-height: 1.45; text-align: left;
+    opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: 0 0 18px rgba(122,92,255,.35);
+  }
+  .bubble.show { opacity: 1; }
+  .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #b9a8ff; }
+
+  /* ---------- Ton-Schalter & Hinweis ---------- */
+  #mute {
+    position: fixed; top: 10px; right: 10px; z-index: 40; padding: 6px 10px;
+    background: rgba(13,13,24,.8); color: #8a8aa8; border: 1px solid #3a3a5c; border-radius: 6px;
+    font: inherit; font-size: 11px; letter-spacing: 2px; cursor: pointer;
+  }
+  #mute:hover { color: #d6d6e7; border-color: #7a5cff; }
+  .sndhint { font-size: 12px; color: #6a6a88; text-align: center; max-width: 80vw; transition: opacity 1s; }
+  .sndhint.gone { opacity: 0; }
+  .mover.nope { animation: nope .5s linear 1; }
+  @keyframes nope {
+    0%, 100% { transform: translateX(0); } 20% { transform: translateX(calc(var(--s) * -2px)); }
+    40% { transform: translateX(calc(var(--s) * 2px)); } 60% { transform: translateX(calc(var(--s) * -2px)); }
+    80% { transform: translateX(calc(var(--s) * 2px)); }
+  }
 
 </style>
 </head>
 <body>
   <canvas id="confetti"></canvas>
   <div id="noise"></div>
+  <button id="mute" type="button">TON: AN</button>
+
+  <div id="duo">
+    <div class="fig" id="fig-jo"><div class="bubble"></div><div class="mover"><img class="sprite" alt="Jo" draggable="false"></div></div>
+    <div class="fig" id="fig-sarah"><div class="bubble"></div><div class="mover"><img class="sprite" alt="Sarah" draggable="false"></div></div>
+  </div>
+
+  <!-- ===== Stufe 0: Begrüßung ===== -->
+  <section class="stage center active" id="s0">
+    <h1>Willkommen Sarah</h1>
+    <div class="loader"><div class="bar" id="bar"></div></div>
+    <div class="pct" id="pct">0%</div>
+    <div class="sndhint" id="soundHint">Tippe kurz auf den Bildschirm, um den Ton zu aktivieren.</div>
+  </section>
 
   <!-- ===== Stufe 1: Passwort ===== -->
-  <section class="stage center active" id="s1">
+  <section class="stage center" id="s1">
     <form class="box small" id="form1" autocomplete="off">
       <div class="lock">🔒</div>
       <h2>ZUGANG</h2>
-      <p class="sub">Hallo Sarah, ich habe dich erwartet. Wie lautet die Lösung?</p>
       <input id="code1" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••••••">
       <button class="main" type="submit">ENTSPERREN</button>
       <div class="msg" id="msg1"></div>
@@ -145,6 +212,7 @@
         <input id="code3" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••••••">
         <button class="main" type="submit">ENTSPERREN</button>
         <div class="msg" id="msg3"></div>
+        <a class="golink hidden" id="goLink" href="#">HIER GEHT'S WEITER →</a>
       </form>
     </div>
   </section>
@@ -236,8 +304,289 @@
     }
   }
 
+  /* ================================== Sound ================================== */
+  // Alle Töne werden direkt im Browser erzeugt (keine Dateien nötig).
+  const Snd = (() => {
+    let ac = null, master = null, nbuf = null, muted = false;
+    try { muted = localStorage.getItem("muted") === "1"; } catch (e) {}
+    function ensure() {
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        ac = new C(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.35; master.connect(ac.destination);
+        nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ac.state === "suspended") ac.resume();
+      return ac;
+    }
+    const ready = () => ac && ac.state === "running";
+    function tone(freq, dur, type = "square", vol = .25, when = 0, to = 1) {
+      if (!ready()) return;
+      const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (to !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * to), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function noise(dur, vol, freq, when = 0) {
+      if (!ready()) return;
+      const t = ac.currentTime + when, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = nbuf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 0.5, dur + 0.02);
+    }
+    const seq = (notes, step, type, vol, len) => notes.forEach((n, i) => tone(n, len, type, vol, i * step));
+    return {
+      unlock: ensure,
+      blip(who) { const b = who === "jo" ? 190 : 310; tone(b * (0.9 + Math.random() * 0.35), 0.06, "square", 0.12); },
+      jingle() { seq([523.25, 659.25, 783.99, 1046.5], 0.09, "square", 0.2, 0.2); tone(1046.5, 0.35, "triangle", 0.2, 0.36); },
+      fanfare() {
+        seq([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5], 0.11, "square", 0.2, 0.22);
+        tone(1318.5, 0.6, "triangle", 0.25, 0.77); tone(659.25, 0.6, "triangle", 0.18, 0.77);
+      },
+      wrong() { tone(233, 0.18, "sawtooth", 0.22, 0, 0.7); tone(165, 0.32, "sawtooth", 0.22, 0.16, 0.7); },
+      freeze() { tone(700, 0.6, "sawtooth", 0.22, 0, 0.12); noise(0.25, 0.3, 1200); },
+      glitch() { noise(0.14, 0.45, 600 + Math.random() * 3500); tone(80 + Math.random() * 400, 0.1, "square", 0.14, 0, 0.5 + Math.random() * 1.5); },
+      setMuted(m) { muted = m; try { localStorage.setItem("muted", m ? "1" : "0"); } catch (e) {} if (master) master.gain.value = m ? 0 : 0.35; },
+      get muted() { return muted; }
+    };
+  })();
+  // Browser erlauben Ton erst nach der ersten Berührung
+  ["pointerdown", "touchend", "click", "keydown"].forEach(ev => addEventListener(ev, () => {
+    Snd.unlock(); $("soundHint").classList.add("gone");
+  }, { passive: true }));
+  const muteBtn = $("mute");
+  const muteLabel = () => { muteBtn.textContent = "TON: " + (Snd.muted ? "AUS" : "AN"); };
+  muteBtn.addEventListener("click", () => { Snd.setMuted(!Snd.muted); muteLabel(); if (!Snd.muted) Snd.blip("sarah"); });
+  muteLabel();
+
+  /* ============================== Figuren ============================== */
+  const FRAMES = {"jo": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAABsElEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hInKYjwBROxwcdEjMHa4d0Y8shi+CwjKg6uriwlSozknCwv8J9h28wyuNizR48ZGBgYGKTkZOFiXuldDA8/MOLMyQQtIAbgs4CkZNrk6MjQ5OhIUjIlygfi/FwMLz9+Q5FHFiPbB7Dwhxkkzs+FKEGhYshxRJIPkOsD5LhAdzlZ9QG2ond3dwQK37V0BVEVDws2g2OSEuFiT588Zpg/ayrD7dX1KBofPLjJkJiWzSAtg0iyS+bN/49uEQuy4cgGowPV0EaCKQamf8m8+f9hlgx8aTpqwagFA28BI3JGg9VSOXPPk2XYlGRDeHUKy2hYK/39u/ZAai51W6IMfnbzMIQBtQBnYQcri968ecgoIiL/nxQLYHpwlkWEil1ym/EkRfKzm4cRwTHoUhF6XNy5cw1DXEVFi4GBgYEBlxzBCgcZ3L//mIEcOXQAADJD5BmoNtWTAAAAAElFTkSuQmCC", "blink": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAABsklEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hInKYjwBROxwcdEafgTUkswiLTDuxm0w7sJipGVk+UF/jNsm1kGF3v26DEDAwMDg5ScLFzMK72L4eEHRpw5maAFxAB8FpCUTJscHRmaHB1JSqZE+UCcn4vh5cdvKPLIYmT7ABb+MIPE+bkQJShUDDmOSPIBcn2AHBfoLierPsBW9O7ujkDhu5auIKriYcFmcExSIlzs6ZPHDPNnTWW4vboeReODBzcZEtOyGaRlEEl2ybz5/9EtYkE2HNlgdKAa2kgwxcD0L5k3/z/MkoEvTUctGLVg4C1gRM5oV1eWMjAwMDDkzD1PlmFTkg3hNR4so2Gt9Pfv2gOpudRtiTL42c3DEAbUApyFHawsevPmIaOIiPx/UiyA6cFZFhEqdsltxpMUyc9uHkYEx6BLRehxcefONQxxFRUtBgYGBgZccgQrHGRw//5jBnLk0AEADsviTQeZ1OgAAAAASUVORK5CYII=", "happy": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAB00lEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hInKYjwBROxwcdEjMHa4d0Y8shi+CwjGETa4d0MV1eWohiITYysnCwv8J9h28wyuNizR48ZGBgYGKTkZOFiXuldDA8/MOLMyQQtIAbgs4CF2OR25vZDFL6JqjxR+oiyQJyfi8FEVZ6hydGRgYGBgaFu/34GcX4uhpcfv1GWD2DhDzNo6rmTDHX796OIIccRSXGAXB8gxwWyyx9+YCSvPsBW9O7ujkDhu5auIKriYcFmcExSIlzs6ZPHDPNnTWW4vboeReODBzcZEtOyGaRlEEl2ybz5/9EtYkE2HNlgdKAa2kgwQmH6l8yb/x9mycCXpqMWjFow8BYwIme0qytLGRgYGBhy5p4ny7ApyYbwGg+W0bAW1/t37YHUXOq2RBn87OZhCANqAc7CDlYWvXnzkFFERP4/KRbA9OAsiwgVu+Q240mK5Gc3DyOCY9ClIvS4uHPnGoa4iooWAwMDAwMuOYIVDjK4f/8xAzly6AAAlE3m6n8cI1IAAAAASUVORK5CYII=", "shock": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAABxElEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hInKYjwBROxwcdEyGAxp2wGMadsDHlkcXyWERUHoqIKJIkTnZPlBf4zbJtZBhd79ugxAwMDA4OUnCxczCu9i+HhB0acOZmgBcQAfBaQlEzFv7EwiH9joW4yZWBgYBDn5yJKjGQLYOH/8uM3iIAkG8NLrj8oYshxRFIcINcHyHEhzs8FN/zhB0by6gNsRe/u7ggUvmvpCqIqHhZsBsckJcLFnj55zDB/1lSG26vrUTQ+eHCTITEtm0FaBpFkl8yb/x/dIhZkw5ENRgeqoY0EIxSmf8m8+f9hlgx8aTpqwagFA28BI3JGu7qylIGBgYEhZ+55sgybkmzIwMDAwKAd3g3PzVgL9/279kBqLnVbogx+dvMwhAG1AGdhByuL3rx5yCgiIv+fFAtgenCWRYSKXXKb8SRF8rObhxHBMehSEXpc3LlzDUNcRUWLgYGBgQGXHMEKBxncv/+YgRw5dAAAaxvXEpBqRRAAAAAASUVORK5CYII=", "waveA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAB/ElEQVR42u1WPUjDQBT+EgJiEeIQCPiXpUWwk+DqUFGH7lIHB6ugg3OdpKI4mVUHHRqHDhZ3BxUzOAniVqG0oLFaKGRoQSpOcdCkiUkuZ6Lg4FuSe+/l++7evZ8wIIggSAYoRNc1xs/GkMDF3rePd74PevvF9TSl+drjS8KGBRf4Pssu9r75npYNPL4PuNdJQhGYJKQnSTiS8fJog4YfU4s70U4QRVia3Xnt0E9PDJFXJviFiTZ8rB28XMqhXMq5AJIZ2fWhXUciCwxRMiOjXMo5AL10gZUsCJKxsJQFABQLCgBA6jdwerBuOTce6wCAgZFhS5de3YXWYnwrmQvaQXp1N1IWcbSON1XNsZ5ISD9HIPIxTCQkbKdSAIC8qkLkY2i2O9HqwIy/CbR/e428qjp09jv6FoGua0wyI0Nrde+u2e5A5GPWWmsxSGZk4jzgaIaN1mJwLs877DO5Y5evF5EngZmuAPD8VIdyuI/qyabD5+GhguzKGgaHuilbLCguIuosSsxtBfrY6sgwSVh7zIsFxSqyX+mmpMv6tXb9T/BPQD9w7GWfmp0OBba3PG5NPDPlOa8mp55dGAAwMDpJBdyoXH28fBIE9iJd1xjaP+sv3Td8Lwr7G/+tS25Urrrh+LNZZGZSrXbn0sfjYwAAPxv1wAGA+/s6wti+yju0afH1zK+HlQAAAABJRU5ErkJggg==", "waveB": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACAElEQVR42u1WPUjDQBT+EgLSIsQhEPAvS4tgJ6GrQ0UduksdHPwBHZzrJIri1Kx20KF16GBxd1AxQydB3CqUFmqsFgoZWhDFKQ56adL2kjNVcPAtl3vv8n13797PcXARSVJMMIhh6BzNxrmBy4H3z29xEEbrpWsk0ngboJLwfsElcdCyy4F36ml5z+NTwHudxBcBIXEb3URwM16fbLPwY2b5oL8T9CM8y+567ZCmp7qIREFnuNHcxOo+noAX80kU80mLyA4QSahdP9p1bmSeLookVBTzSQdgL51nJkuSYi6trgAAcpksAEAZMnF+tGUtrj/WAADD42OWLr6Rgt7kqJkseO0gvpHqK4oE1oW3Zd0xj4aVnyOQxSCiYQX7sRgAYEfTIItBNFqv/eUB8T8BSt/dYEfTHDr7HX2LwDB0LpJQoTfbd9dovUIWg9Zcb3KIJFTXfiCwNBu9yeFSXXTY55Kn8EpSKgEJVwB4fqohe5xG+WzXsebhoYSV9U2MjLZDNpfJdhExR1F4Yc9zjS2PTELC232ey2StJPuVaup2Wb9Wrv8J/gnYG4497WPzs77ADtemrI5HQl7oVeS0iysTAIYnppmA66XC58cXgWctMgydY31Zd1Rf/7XI7zP+W5dcLxXa7vizUUQiqVK579KHQpMAAJqNueEAQLVagx9bp3wAeyH19c7Dg7UAAAAASUVORK5CYII=", "cheerA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAB4UlEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hLHG0TYUgKuYMImDtOPnGSZkCWvrixluLqyFMMA7fBuDMOQxWBqYfqRHUowiLTDuxmurixFMRCbGFFB1L7zDYoh8gL/Ga6uLIO77tmjx3A2jPZK72J4+IERQz9RyZSBgYHBK72LolTEQqzCM7cfovBNVOWpZ4E4PxeDiao8Q5OjIwMDAwND3f79DOL8XAwvP36jLB9smwkJf5hBU8+dZKjbvx9FDKaGZAvevHnIqB3eDY9AmKHi/Fxw/sMPjAza4d146wMWYiqbhx8YGXZ3R6DIu5auIKpiwmpBTFIinP30yWOG+bOmMtxeXY+i5sGDmwyJadkM0jKy1ElFqqGNlCXTN28eMi6ZN/8/ug9IAUvmzWfAWRYRqryJBehmDHx9MGrB0LcAa0Z7+uQxCj8xLRunAehqiWqbwsoWKXVbolz57OZhnPmIidTWMqkt7MEVyc9uHoYHx6BJRTgj+c6daxjiKipaDAwMDAy45LDFA8764P593MkPnxw6AABEmewBtlbS9wAAAABJRU5ErkJggg==", "cheerB": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAB6klEQVR42u1WPUjDUBD+EgrSIsQhEKg/WSyCWV0dKrh0lzg4WAcdnOMkiuJkZgcdrEMHi7uLYIdOgrhVKC20sVooZGhBFKc4yAtJmpe8NAUreEvy7i7f/ecehwASRdkCA5mmwdFkXBC4lPz6eRcmYfbfB56Eup8TVCP8sOCiMGnLpeQXNVo+NHwKuF8kQxkgRoKeQZQIEt5f7bPYx8rmSbwI4hDP4p2fhzQ+NUWkC7ztRksTje/F4QmzWtJQLWm2ghNAUfUBICeP6PrhhKZIUXVUS5oL0I8XOsmiKFsbW3kAQPGyAACQpyzcnu/Zyp2XNgAgPTdr83I7pzB6PzDO70mKEmEe5HZOY3VRglXxsW64zksZeXQGJCGFpYyM42wWAHBQLkMSUuj2P+LNAck/ATp7esBBueziOWsUyYBpGpyi6nYBCagkpOyz0eOgqHrgPkiwLBujx+FOX3fJV7VrpsXka4C0GwC8vbZRuDhD/ebQpdNq1ZDf3sX0zOxouiizdhSvTU3T4IqXBcsbQRQiA+qsCc+6vFnJi/H7++DfwN834Dtob69t1zm/vUsF8Ooy3U3JvyW9sMzkZadWoc4RH/W2HPWGPV5F7tQqdjrGpouoRW40ngf48/OLAACazK8O1H3QbNLbL0jmpW/k1vAs3DIRnAAAAABJRU5ErkJggg==", "walkA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAABw0lEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hInKYjwBROxwcdEjMHa4d0Y8shi+CwjKg6uriwlSozknCwv8J9h28wyuNizR48ZGBgYGKTkZOFiXuldDA8/MOLMyQQtIAbgs4CkZNrk6MjQ5OhIUjIlygfi/FwMLz9+Q5FHFiPbB7Dwhxkkzs+FKEGhYshxRJIPkOsD5LhAdzlZ9QG2ond3dwQK37V0BVEVDws2g2OSEuFiT588Zpg/ayrD7dX1KBofPLjJkJiWzSAtg0iyS+bN/49uEQuy4cgGowPV0EaCKQamf8m8+f9hlgx8aTpqwagFA28BI3JGg9VSOXPPk2XYlGRDeHUKy2hYK/39u/ZAai51W6IMfnbzMIQBtQBnYQcri968ecgoIiL/nxQLYHpwlkXIEqQYTlJpSlQwkBB0WC0QEZH/f+fONQyFKipaKMFAtgUMDAwM9+8/xqvp0NaZ2Bzwn6ggevPmIaOrq/t/fOFLyAHIAABwZu+lcos+1gAAAABJRU5ErkJggg==", "walkB": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAABwElEQVR42mNkwANEROT/MxAB3rx5yIhLjhGf4eKcPyFsfh6GNx+/YNAw8PI7O05LmMg1XISfBy4vzvkTp2+ZCHofh+HYfEKWBTBL8NH4AAs+yX0Laoixn8EpoYUyH1ACmIhxHTYX4hInKYjwBROxwcdEjMHa4d0Y8shi+CwjKg6uriwlSozknCwv8J9h28wyuNizR48ZGBgYGKTkZOFiXuldDA8/MOLMyQQtIAbgs4CkZNrk6MjQ5OhIUjIlygfi/FwMLz9+Q5FHFiPbB7Dwhxkkzs+FKEGhYshxRJIPkOsD5LhAdzlZ9QG2ond3dwQK37V0BVEVDws2g2OSEuFiT588Zpg/ayrD7dX1KBofPLjJkJiWzSAtg0iyS+bN/49uEQuy4cgGowPV0EaCKQamf8m8+f9hlgx8aTpqwagFA28BI3JGg9VSOXPPk2XYlGRDeHUKy2hYK/39u/ZAai51W6IMfnbzMIQBtQBnYQcri968ecgoIiL/nxQLYHpwlkWEil18AOqQ/wRLU6KDgoTgYyHVtbCgOLR1JoaciooWhi9YcFU4d+5cw2YAnH3//mPKfIDPgDdvHjK6urr/J6ZGAwADvu9eWbrYCgAAAABJRU5ErkJggg=="}, "sarah": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACGklEQVR42rVXv0tCURT+roRbYuIQkVgpWA1BP5aW/oLSaKhBg/agIQiiRcIhKGhrahGSIImgoEUaoiWEanAoH5SvhxQNDzP7A2wwjfve9f5QO/CG9517z7n3nO9+7z4CgXm9/irPb5oG4fmJKPBdKsJdwFTsnJuINAtuDez2hZC9rAULjQ0zE7GSdEHSykWNCuz2hVAuasJ5DrRoMsGZCURNVSUEEdVe1ay9kO5Bj2vChn1WHtrvQeYqh8xVzoafnCWZ+F0qQpXKIVr10sIKtpK6zbeV1LG0sMLcGXMHvPoHTuelsJZKVNWBjHMcAPDxWvgrnXMcVZ0+iNIJ3L4Q/H2lGs0G//DegSGagr8+f1+pcS6kWFQuaijDgx4XjRupfC1gjJYK490jLpFpGqQuXI06h+PUuz82bAtuHaPEIlYAWZ80i0zTIIFwHB+vBeoJhOPCb4FwB9btysi6slyPTPczGVTHrfItxaLlg3scrU5S2OzOIXchc5vHtjlCFrViyixq1xwqDWvFmjZ5+eAeldI3XJ5uboBI4poao+XynfkmN7PorkaxiEpgzd7RHpimQaK72v8l6MQuWHMJ6/i/XGwDAGY29oVNrpS+cbO33hA/qz5xpeJN+0L/4ho3wdNtQo2mv+qpdPmqy7b03bQ+UPaWx5NtpXOQTSeQTSfaY1GnjfsD8vz8SGHB4CgAgIU3KxOXRbpeVMJZ9gPrx+xwDhVi4QAAAABJRU5ErkJggg==", "blink": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACF0lEQVR42mNkIABEROT/45N/8+YhIz55RkIGn1nij9cBJjEb8VrEiMtwdIMFZNUZTm6FGKaup4HVImyWsDAQCT48volisICsOsOHxzcJ6mNiIBMQYzhWCwhFKqkJgpFQ2JMK0OOC6DgQ5DPCEHv/6RzlcbBrzyWGXXsuYYivXLcAq/iZJf4oQcVCyNXhQUZY5cKDEojyCROh8Ff2q2dQ9qsnKIYLEIyDOxMbGRgVIewXD+4xSCgoMdzd1MjAwMDA8P8+A1wOV77AGgcCsuoM8lLvIMlMESEuoaCEmgShcvJS7+CGE5WKPjy+yfCBQYhBkA9V/OGSGxADY1CLiofPhAjHwZs3DxlhBRdyWCMD+RgNDMPR1aCnIoLJFF9kEhPRBFPRmzcPGZX96hlePLiHgpX96gnWBQR9gO5dYop1kpOppqUM1hQEE0cvvolKRbFTzzIszjZGEfNpn43XIb4VyzD0EExF5ACSUxGlgImUCCMH4Izk2KlnGT69+8zAJ8SL1wD/5gMoam5eukGdOhkXiO66iZKKUCxAt52qcfDmzUPG6K6btLOAGr7AppcRW/aHVSh2pX0EI/nTu88Mh7qL4IUfevmEt6h4evMjg0xYHl4Lrh9vJi2ZQktPkhpfsGKb6LYpTCGxrTx8xTZJ+eDkqmaGk6uaKUtF1AZ4OyB37lxDEVNR0YI0ZbCI4womvKno/v3HJIljAwA+7O+8g2qLKQAAAABJRU5ErkJggg==", "happy": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACLUlEQVR42mNkIABEROT/45N/8+YhIz55RkIGn1nij9cBJjEb8VrEiMtwdIMFZNUZTm6FGKaup4HVImyWsDAQCT48volisICsOsOHxzcJ6mNiIBMQYzhWCwhFKqkJgpFQ2JMK0OOC6DgQ5DPCEHv/6RzlcbBrzyWGXXsuYYivXLcAq/iZJf4oQcVEyNXhQQkMVQvuY8hVLbjPEB6UgNVnWH2AK/yV/eoZ7m5qZFD2q8crRnYQ3ZnYyMDAwMBwd1Mjw4sH9+BsZDlYviDaAgFZdQZ5qXeQZKaIEJdQUEJNglA5eal38HxBVCr68PgmwwcGIQZBPoQYn2U8ippPxxfC2Q+fCRFX2KHHg0nMRnhwMDAwMDxccgPi4hgNlPhAjztkXxCMA+SIlI/RwDCc6EjGlYrevHnIqOxXz/DiwT0UrOxXT7AuIOgD9ExDTLFOcnGtaSmDNQXBxNGLb6JSUezUswyLs41RxHzaZ+N1iG/FMgw9KEH05s1DRlj1RwkgqSyiBmAiJcLIATgjOXbqWYZP7z4z8Anx4jXAv/kAipqbl25Qp07GBaK7bqKkIhQL0G2nahy8efOQMbrrJu0soIYvsOllxJb9YSWoXWkfwUj+9O4zw6HuInjhh14+4S0qnt78yCATlofXguvHm0lLptDSk6TGF6zYJrptClNIbCsPX7FNUj44uaqZ4eSqZspSEbUB3g7InTvXUMRUVLQgzRUs4riCCW8qun//MUni2AAAZy/7jxtvsQwAAAAASUVORK5CYII=", "shock": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACHUlEQVR42rVXu0oDQRQ9E8TOEEMKEUPUCFELwUehjV+gSSOCqKWVICIIVgZNIRgQLKxsDIqiiKBgYRB8NCGgFinUBY0uQbFYYlw/QAvdyGwm84jJgTRnZu6duffM2QmBAB6P74s3bhg64Y0TUeCrrRB3Az1jh9xEpFhwe2CXN4Dk8U+wQEcrMxErSRUkkctoVGCXN4BcRhOuc6BEyARnJhA1VVUQRFR7Vdh7Id2DWmdXAfdu3vy/B/HTFOKnqQJ+92CDyV9thahSVYl2PRFdBQCYiRg1NhE9y/O8kzhk6t97Ma3EK5XoYzuGeHUnAODtOZ3nzUQMJy+d1L2QTuDyBuCrz/7IrOmPr2tspiX4O+arz+bvhZSKchkNObhR66T5kaFFAMDO/jzF669ucYkMQyeWcVnwB8PCGtvnKKnICvB4tMDcucwGhCoyDJ34g2G8Paepnz8YFn4LhCqyH1fG1pXtuq2vgakgi7fbt5SKxteusTnZTXEDS+vcjQzObResEaqoFNjL6kCF4VBpWCko2uTxtWuY2U843TXcAKHIOTVHS92X55tcDKPLGqUiKoE9e1l7YBg6GV3WKpegHKdgrSWs62+ZW//sirDJZvYTl9GZvPnZ/YlrFS/aBxqGp7gJ7hIRNZn+uqfS48uybem3qTVR9pXHs22le5DciyC5F/mfisoN7h+Qh4dbimtpaQcAsPhiZeKq6Okpo8Sz8A2M8fWV5y1hhQAAAABJRU5ErkJggg==", "waveA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACNUlEQVR42rVXv0vrUBg9t3R9oS0OD7FErZC+Nzj0ubj4F2gFBx1s0b3gJqhLkQ4PHN7W6S0VRdBBsOAi7qVgHSqoATWWqjiEWNM/oA6lNTe9uTdJ2w8Czfc159z7/Tg3IRDYyIjc4sV1vUZ4cSICvjpc5C5gJnXGJSJO4HbgUFRB+bwNpkzHmUQskiBcWqOuUsChqIJGXRU+F4BPcwPOJBAV1WtDEFHuvZq9Fq5rEJYSPb4P87r/GlxcVnFxWe3xH58WmP6rw0UqVQHRqleW1rFT0HpiOwUNK0vr1M7CUqJnpwFR/mPJLB6Lu4gls1yfcJJZBGEpgZYGkIn2/fvzE36OT3bjndiHeY1QVMHC1hEA4K700i00M0WhqAJ51GivYOLbbwW3xuRRw3Eugk5D1EAEYenbJ82uUf8xS/vd37W3iLiLdL1GOsJlzbUV8CazjZvMNgUuqoOwTa0AcioOORV3De6qi3S9RmLJLN6fn6grlswKzwLhDuxD40e3hFLxa3aM2UEdv2k0kc5XvBGk8xUcZP5Qvvm//32JX9DWRb7U1L6YmdJL/weOWxN2Ub/mWOR0vgLTaEKK/PAEqFbvB3Mms/QLAFb3VGo+Ajz2QbwEUFq0uqcOr8iD2AXrWcIa/8fiLgBgbvOfsMim0cSr+un4rsqVilf1E2PLG1yCu1KOK3pBB/VsDa0GHRI3UuybwMnKJzmUT3LDI/Bj3A+Qh4dbyjc19RsAwPI7pZTbRZpW9+Rn2Retw/pNNvobfgAAAABJRU5ErkJggg==", "waveB": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACO0lEQVR42rVXv0sjQRh9E9K6JMFCxLCnETZaXBFtbO4vuItgcRYmnH3gOsHYhJBCsLBLZRNRDs7i4ALXiH0IGIsIegvGNUQPi2UTN39ArgiJO5vZmd1N8sFC9vuy7818P97sEghsdlbu8eK63iS8OBEBX59vchewnvrNJSJO4HbgUFRB9U8fTPkYZxKxSIJwaZ2WSgGHogo6LVX4XAA+zQ04k0BUVK8NQUS592r2WriuQVhKjPja5s34Nbi8quPyqj7i//mrxPRfn29SqQqIVr29tYuDkjYSOyhp2N7aHdlZWEqgUc4PSQKi/MeSOTTKecSSOa5POMksgrCUQE8DyGL//vXpEXMflobxQaxt3iAUVfBl/wcA4L7yPCw0M0WhqAJ53uivYPHdbwW3xuR5w3Eugk5D1EEEYendJ218o/5jVk6Hv5v/IuIu0vUmGQiXNddWwNtMFreZLAUuqoOwTa0AcioOORV3De6qi3S9SWLJHF6fHqkrlswJzwLhDuxD40e3hFKxsrHA7KCB3zS6SBdr3gjSxRrOMmuU7/PhiS/xC9q6yJea2hezXnke/8Bxa8IuGtcci5wu1mAaXUiRGU+Aav3vZM5kln4BwM6RSs1HgMc+iZcASot2jtTpFXkSu2A9S1jj3yjnAQCf9o6FRTaNLl7UN8d3Va5UvKhvWPj6nUtwXylwRS/ooJ69qdVgQOJGin0TOFn1ooDqRWF6BH6M+wHy8HBH+ZaXVwEALL9TSrldpGktT36W/QeG0v1SRgeQWwAAAABJRU5ErkJggg==", "cheerA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACLElEQVR42s1XPUvDQBh+Eroa29JB1BK1QqqDg7r4H7SFDjpY0b3grC5FOgjuTi4VRdBBsOAiDm6hoB0qWANqLFVxKLXGH1CHkpikl7skLeILgfDe5Xnu3u9wYEgkIrZo6/V6laOtcyzgm6Mk9QCz6XMqEecEbgcORiUUL9pg0lScSEQiCcClNGuKBTgYldCsKczvePgUN+BEApZTvQYEx7K9V7H7wrUPQsJ0h+5TK3Xvg8urMi6vyh36k7M8UX9zlLSYijeb56mwbTlpSJjGUmoNW3m1A2grr2Iptdax335T5g1iiSyeCtuIJbJUHTOTIxGxNTE3DAA4zMwYJ2qpADfa3vPx8oyBkTHjY33tUyshGJWwsHEMAKjIr4ajiTcIRiWIg432CUZ/9WZw85o42HDMi4BTEjURRkj41Qlzq5Y9mnxgvFffw/6iyGxjTT7AXWYTd5lNCzjLD66crIuYjkNMx12DuyKo16tcLJHFx8uz5YklssxewCSwJ42fukV08srerRGqeujaI0jXa41vrOzdeiMgyfzOvq/iFzDbuiLDVzXVb2tUVPm1+4bjVvhe9gLPUZTMXXsGVMoPvenJpPoFAMu7iiU/eBK7vrkXQwBvjqLlXcXTxODLB3YbdmN/4mRnTv8hqR9CuI8KqjW+8aZ8Oc6qAfowK7aGF9epBBU5Ry16f5do/4KgeJpD8TT3v25A/QF5fLy36MbHJwEAJL2To6n9QFVrnvQk+QHgregnumAWdQAAAABJRU5ErkJggg==", "cheerB": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACH0lEQVR42s1XPUvDQBh+rnS11pJB1BK1QqqDg7r0P2i7uVjxBxScdSqSQXB3clEUQQdBwUU6uIWCOlSwBtS2tIpDqDX+gDqUi0l6uXy0SF8olOfunve99+veELiIIIht3rqm1QhvnbgR351kuAYsZS+5iogTuZ04GpdQvO6QSfNJpiKWkjA8SquuWoijcQmtuup6LoSA4oWcqcAtqH4Tgrj53q/YY+E5BiORhS7sS3/w7iIn19wUSrgplLrws4tDJn53krFwEUr+erXTZRW1OpHOg65TMWNOZzStRlyziBIl0nku5lrJgiC2Z1MTAIDj3KJhTbsCkKnOns/qG0Ynp43DdO1Lf0A0LmFl6xQAUFYaRqCZN4jGJYhjzY4FU3+4mdy8Jo41Hesi7FRELcQwEvnDIqkNyx5dOTL+1z5iwSrZ7GNdOcJjbhuPuW0LuVscPAWZiphNQswmPZN7UqBpNZJI5/FZfbP8aBr2pMBeNEH6FjPI6/v3RqrS1LVnEMX15g/W9+/9KWDJ8u5BoOYXNvu6rCBQN6W3NTqq0uj9wfEqoX6+Bb6zKCPf+iZUS8/9eZNZ/QsA1vZUS32EWNrp5n4MASFzFq3tqb4mhkAxsPuwF/8zJztz+Y9Lw4jEhrikevMH7+q346wa5g+zYntidZOroKzI3Kb3f4U2EAqK5zKK5/Jg3YD7AfLy8mTBZmbmAAAs3CnQ3PegUqn7wlnyC8b28X1O4LYoAAAAAElFTkSuQmCC", "walkA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACP0lEQVR42mNkIABEROT/45N/8+YhIz55RkIGn1nij9cBJjEb8VrEiMtwdIMFZNUZTm6FGKaup4HVImyWsDAQCT48volisICsOsOHxzcJ6mNiIBMQYzhWCwhFKqkJgpFQ2JMK0OOC6DgQ5DPCEHv/6RzlcbBrzyWGXXsuYYivXLcAq/iZJf4oQcVEyNXhQQkMVQvuY8hVLbjPEB6UgNVnWH2AL/yV1wQQJUZWEP2/z8Cwi82QgYGBgeHFg3uIoGMzZPh/HzUjEm2BgKw6g7zUO0gyU0SISygooSZBqJy81Dt4viAqFX14fJPhA4MQgyAfqvjDJTcgBsagFhUPnwkRDqI3bx4ywgoueDj71aPw5WM0MAxHV0NSKsJmALFyRKeiN28eMir71TO8eHAPBSv71ROsCwj6AN27xBTrJBfXmpYyWFMQTBy9+CYqFcVOPcuwONsYRcynfTZeh/hWLMPQQzAVkQNITkWUAiZSIowcgDOSY6eeZfj07jMDnxAvXgP8mw+gqLl56QZ16mRcILrrJkoqQrEA3XaqxsGbNw8Zo7tu0s4CavgCm15GbNn/7qZGBgYGBga70j6Ckfzp3WeGQ91F8MIPvXzCW1Q8vfmRQSYsD68F1483k5ZMoaUnSY0vWLGNrXRlwtckNw+rJcqCN28eMuIquolueJ1chQgKYi3GaYGIiPz/O3euoYiprGpmePPmISOpbVecPrh//zFOTUvbIhGctkgGFRWt/yQF0Zs3DxldXd3/4+oq4bMcHQAASvD6/hbPu0MAAAAASUVORK5CYII=", "walkB": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAACOklEQVR42mNkIABEROT/45N/8+YhIz55RkIGn1nij9cBJjEb8VrEiMtwdIMFZNUZTm6FGKaup4HVImyWsDAQCT48volisICsOsOHxzcJ6mNiIBMQYzhWCwhFKqkJgpFQ2JMK0OOC6DgQ5DPCEHv/6RzlcbBrzyWGXXsuYYivXLcAq/iZJf4oQcVEyNXhQQkMVQvuY8hVLbjPEB6UgNVnWH2AL/yV1wQQJUZWEP2/z8Cwi82QgYGBgeHFg3uIoGMzZPh/HzUjEm2BgKw6g7zUO0gyU0SISygooSZBqJy81Dt4viAqFX14fJPhA4MQgyAfqvjDJTcgBsagFhUPnwkRDqI3bx4ywgoueDj71aPw5WM0MAxHV0NSKsJmALFyRKeiN28eMir71TO8eHAPBSv71ROsCwj6AN27xBTrJBfXmpYyWFMQTBy9+CYqFcVOPcuwONsYRcynfTZeh/hWLMPQQzAVkQNITkWUAiZSIowcgDOSY6eeZfj07jMDnxAvXgP8mw+gqLl56QZ16mRcILrrJkoqQrEA3XaqxsGbNw8Zo7tu0s4CavgCm15GbNn/7qZGBgYGBga70j6Ckfzp3WeGQ91F8MIPvXzCW1Q8vfmRQSYsD68F1483k5ZMoaUnSY0vWLGNrXRlwtUkJ6YoZmBgYDAPq8XbumYhxaUnVzVjGEx2TsbX4RARkf+/tC0SIdgWyaCiovWfpOa7iIj8/zt3rqGIqSD54P79x5T7AJchb948ZHR1df9PTFcKAN3m+v4Y9S0pAAAAAElFTkSuQmCC"}};
+  const LINES = [
+    "Spaß, du kriegst nicht noch mehr Hilfe.",
+    "Ich glaube, du brauchst keine Tipps.",
+    "Tipps? Ernsthaft?",
+    "Das Wort steht sicher irgendwo. Nur nicht bei uns.",
+    "Wir haben Schweigepflicht.",
+    "Tipp-Automat leider außer Betrieb.",
+    "Nope. Selbst ist die Frau.",
+    "Sarah, du schaffst das. Ohne uns.",
+    "Frag uns später nochmal. Oder nie.",
+    "Wir sind nur für die Moral zuständig.",
+    "Mehr Hilfe gibt es nur im Premium-Abo.",
+    "Stups uns ruhig weiter, es bringt nichts.",
+    "Ich wüsste die Antwort. Aber nö.",
+    "Tipps sind heute leider ausverkauft.",
+    "Wir sind nur zur Deko hier."
+  ];
+  const WRONG = [
+    "Hm, leider nicht.",
+    "Knapp daneben. Oder auch nicht.",
+    "Netter Versuch!",
+    "Autsch. Das war es nicht.",
+    "Falsch. Aber mit Stil.",
+    "Nope.",
+    "Das haben wir uns anders vorgestellt.",
+    "Nicht ganz. Versuch es nochmal!"
+  ];
+  let bag = [];                                // mischt alle Sprüche durch, bevor sich einer wiederholt
+  function nextLine() {
+    if (!bag.length) {
+      bag = LINES.map((_, i) => i).sort(() => Math.random() - 0.5);
+      if (bag[bag.length - 1] === lastLine) bag.unshift(bag.pop());
+    }
+    lastLine = bag.pop();
+    return LINES[lastLine];
+  }
+  const BSPEED = 32;                           // ms pro Buchstabe in den Sprechblasen
+  const focusInput = el => { if (!matchMedia("(pointer: coarse)").matches) el.focus(); };  // am Handy keine Tastatur automatisch
+
+  const sc = () => innerWidth <= 480 ? 3 : 4;
+  const figs = {};
+  ["jo", "sarah"].forEach(who => {
+    const el = $("fig-" + who);
+    figs[who] = { who, el, img: el.querySelector("img"), mover: el.querySelector(".mover"), bubble: el.querySelector(".bubble"),
+                  state: "idle", waveTimer: null, walkTimer: null, side: who === "jo" ? -1 : 1 };
+  });
+  let stood = false, introDone = false, introStarted = false, speechSeq = 0, lastLine = -1;
+
+  const frame = (who, name) => { figs[who].img.src = FRAMES[who][name]; };
+  const standX = f => f.side * 0.62 * 24 * sc();
+  const outX = f => f.side * (innerWidth / 2 + 24 * sc());
+  function place() {
+    document.documentElement.style.setProperty("--s", sc());
+    for (const f of Object.values(figs)) {
+      if (f.state === "walk") continue;
+      f.el.style.transition = "none";
+      f.el.style.transform = `translateX(${stood ? standX(f) : outX(f)}px)`;
+    }
+  }
+  Object.keys(figs).forEach(k => frame(k, "idle"));
+  place(); addEventListener("resize", place);
+
+  // gelegentliches Blinzeln
+  function blinkLoop(f) {
+    setTimeout(async () => {
+      if (f.state === "idle") { frame(f.who, "blink"); await wait(140); if (f.state === "idle") frame(f.who, "idle"); }
+      blinkLoop(f);
+    }, 2200 + Math.random() * 3000);
+  }
+  Object.values(figs).forEach(blinkLoop);
+
+  function walkTo(f, ms, x) {
+    f.state = "walk"; f.el.classList.add("walking");
+    let k = 0; frame(f.who, "walkA");
+    f.walkTimer = setInterval(() => frame(f.who, ++k % 2 ? "walkB" : "walkA"), 180);
+    f.el.getBoundingClientRect();
+    f.el.style.transition = `transform ${ms}ms linear`;
+    f.el.style.transform = `translateX(${x ?? standX(f)}px)`;
+    return wait(ms).then(() => {
+      clearInterval(f.walkTimer); f.el.classList.remove("walking");
+      f.state = "idle"; frame(f.who, "idle"); f.el.style.transition = "none";
+    });
+  }
+
+  function stopWaves() {
+    for (const f of Object.values(figs)) {
+      if (!f.waveTimer) continue;
+      clearInterval(f.waveTimer); f.waveTimer = null;
+      if (f.state === "wave") { f.state = "idle"; frame(f.who, "idle"); }
+    }
+  }
+  function startWave(f) {
+    f.state = "wave"; let k = 0; frame(f.who, "waveA");
+    f.waveTimer = setInterval(() => frame(f.who, ++k % 2 ? "waveB" : "waveA"), 260);
+  }
+
+  // Sprechblase im Schreibmaschinen-Stil
+  async function say(who, text, o = {}) {
+    const my = ++speechSeq, f = figs[who];
+    stopWaves();
+    Object.values(figs).forEach(x => x.bubble.classList.remove("show"));
+    const b = f.bubble; b.innerHTML = "";
+    const spans = [...text].map(ch => {
+      const s = document.createElement("span"); s.className = "c"; s.textContent = ch; b.appendChild(s); return s;
+    });
+    b.classList.add("show");
+    if (o.wave && f.state === "idle") startWave(f);
+    let nChar = 0;
+    for (const s of spans) {
+      s.classList.add("on");
+      if (s.textContent.trim() && nChar++ % 2 === 0) Snd.blip(who);
+      await wait(/[,.?!]/.test(s.textContent) ? BSPEED * 5 : BSPEED);
+      if (my !== speechSeq) return;
+    }
+    await wait(o.hold ?? 2200);
+    if (my !== speechSeq) return;
+    b.classList.remove("show"); stopWaves();
+  }
+
+  // scrollt das Eingabefeld so, dass die Figuren es nicht verdecken
+  function revealAboveFigures(el) {
+    const limit = innerHeight - (36 * sc() + 28);
+    const r = el.getBoundingClientRect();
+    if (r.bottom > limit) scrollBy({ top: r.bottom - limit + 8, behavior: "smooth" });
+  }
+
+  // Übergang: beide reißen die Arme hoch, jubeln und laufen aus dem Bild
+  async function celebrateAndLeave() {
+    introDone = false; speechSeq++; Snd.fanfare();
+    Object.values(figs).forEach(f => f.bubble.classList.remove("show"));
+    stopWaves();
+    const list = Object.values(figs);
+    list.forEach(f => {
+      f.state = "cheer"; let k = 0; frame(f.who, "cheerA");
+      f.waveTimer = setInterval(() => frame(f.who, ++k % 2 ? "cheerB" : "cheerA"), 200);
+      f.mover.classList.remove("jump"); void f.mover.offsetWidth; f.mover.classList.add("jump");
+    });
+    await wait(1700);
+    list.forEach(f => { clearInterval(f.waveTimer); f.waveTimer = null; f.mover.classList.remove("jump"); });
+    stood = false;
+    await Promise.all(list.map(f => walkTo(f, 1800, outX(f))));
+  }
+
+  // beide freuen sich kurz (richtiges Passwort)
+  function happy() {
+    Snd.jingle();
+    for (const f of Object.values(figs)) {
+      if (f.state === "walk") continue;
+      if (f.waveTimer) { clearInterval(f.waveTimer); f.waveTimer = null; }
+      f.state = "happy"; frame(f.who, "happy");
+      f.mover.classList.remove("jump"); void f.mover.offsetWidth; f.mover.classList.add("jump");
+      setTimeout(() => {
+        f.mover.classList.remove("jump");
+        if (f.state === "happy") { f.state = "idle"; frame(f.who, "idle"); }
+      }, 1800);
+    }
+  }
+
+  // falsche Antwort: beide erschrecken, eine Figur kommentiert
+  let lastWrong = -1;
+  function wrongReaction() {
+    Snd.wrong();
+    if (!introDone || $("duo").style.display === "none") return;
+    Object.values(figs).forEach(f => {
+      if (f.state === "walk") return;
+      if (f.waveTimer) { clearInterval(f.waveTimer); f.waveTimer = null; }
+      f.state = "shock"; frame(f.who, "shock");
+      f.mover.classList.remove("nope"); void f.mover.offsetWidth; f.mover.classList.add("nope");
+      setTimeout(() => {
+        f.mover.classList.remove("nope");
+        if (f.state === "shock") { f.state = "idle"; frame(f.who, "idle"); }
+      }, 1300);
+    });
+    let i; do { i = (Math.random() * WRONG.length) | 0; } while (i === lastWrong);
+    lastWrong = i;
+    say(Math.random() < 0.5 ? "jo" : "sarah", WRONG[i], { hold: 2000 });
+  }
+
+  // Antippen: zufällige freche Antwort
+  Object.values(figs).forEach(f => f.el.addEventListener("click", () => {
+    if (!introDone) return;
+    f.mover.classList.remove("hop"); void f.mover.offsetWidth; f.mover.classList.add("hop");
+    say(f.who, nextLine(), { hold: 2600 });
+  }));
+
+  async function startIntro() {
+    if (introStarted) return; introStarted = true;
+    await wait(1000);
+    await Promise.all(Object.values(figs).map(f => walkTo(f, 2600)));
+    stood = true;
+    revealAboveFigures($("msg1"));
+    await wait(500);
+    await say("jo", "Ich bin Jo.", { wave: true, hold: 900 });
+    await say("sarah", "Ich bin Sarah.", { wave: true, hold: 900 });
+    await wait(300);
+    await say("jo", "Wenn du Hilfe brauchst, kannst du auf uns klicken.", { hold: 3500 });
+    introDone = true;
+  }
+
+  /* ============================ Begrüßung / Laden ============================ */
+  async function runStage0(t) {
+    const bar = $("bar"), pct = $("pct");
+    const pts = [[0, 0], [.15, .12], [.3, .2], [.45, .55], [.6, .62], [.85, .9], [1, 1]];   // Zeit -> Fortschritt
+    const dur = 5000, t0 = performance.now();
+    await new Promise((res, rej) => {
+      function tick(now) {
+        if (t !== token) return rej("abort");
+        const x = Math.max(0, Math.min(1, (now - t0) / dur));
+        let p = 1;
+        for (let i = 1; i < pts.length; i++) {
+          if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; p = y0 + (y1 - y0) * (x - x0) / (x1 - x0); break; }
+        }
+        bar.style.width = (p * 100) + "%"; pct.textContent = Math.round(p * 100) + "%";
+        x < 1 ? requestAnimationFrame(tick) : res();
+      }
+      requestAnimationFrame(tick);
+    });
+    await w(500, t);
+    go(1);
+  }
+
   /* ================================ Stufen ================================ */
   function resetAll() {
+    $("bar").style.width = "0%"; $("pct").textContent = "0%";
     // Stufe 1
     $("code1").value = ""; $("msg1").textContent = "";
     // Stufe 2
@@ -260,8 +609,10 @@
     resetAll();
     document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
     $("s" + n).classList.add("active");
+    $("duo").style.display = n === 3 ? "none" : "";
     scrollTo(0, 0);
-    if (n === 1) $("code1").focus();
+    if (n === 0) runStage0(t).catch(() => {});
+    if (n === 1) { focusInput($("code1")); startIntro(); }
     if (n === 2) runStage2(t).catch(() => {});
     if (n === 3) runStage3(t).catch(() => {});
   }
@@ -276,12 +627,13 @@
       "Wie heißt das Lösungswort?"
     ], t);
     $("eingabe2").classList.add("show");
-    $("code2").focus();
+    revealAboveFigures($("msg2"));
+    focusInput($("code2"));
   }
 
   async function runStage3(t) {
     await w(400, t);
-    confettiShow();
+    confettiShow(); Snd.fanfare();
     await w(3500, t);                         // 2 Sekunden Pause nach dem Glückwunsch (+ Konfetti-Zeit)
 
     reveal($("box1"));
@@ -292,11 +644,12 @@
     ], t);
 
     // scheinbarer Absturz
-    document.body.classList.add("freeze");
+    document.body.classList.add("freeze"); Snd.freeze();
     await w(900, t);
     document.body.classList.add("glitch");
     for (let i = 0; i < 8; i++) {
       document.body.classList.toggle("dark", i % 3 === 1);
+      Snd.glitch();
       await w(260, t);
     }
     document.body.classList.remove("dark", "glitch");
@@ -314,7 +667,7 @@
     await w(1000, t);
     await typeInto($("text2"), ["Oh no. Leider wohl doch noch ein Rätsel. Was essen wir heute?"], t);
     $("form3").classList.add("show");
-    $("code3").focus();
+    focusInput($("code3"));
   }
 
   /* ============================ Lösungsfelder ============================ */
@@ -330,27 +683,33 @@
         msg.style.color = "#ff5c7a";
         msg.textContent = wrongText;
         shake($(formId).closest(".box") || $(formId));
+        wrongReaction();
         input.value = ""; input.focus();
       }
     });
   }
 
+  let leaving = false;
   setupForm("form1", "code1", "msg1", HASH1, "Falscher Code.", msg => {
     msg.textContent = "Zugriff gewährt …";
+    happy();
     setTimeout(() => go(2), 800);
   });
   setupForm("form2", "code2", "msg2", HASH2, "Falsches Lösungswort.", msg => {
     msg.textContent = "Zugriff gewährt …";
-    setTimeout(() => go(3), 800);
+    if (leaving) return; leaving = true;
+    celebrateAndLeave().then(() => wait(300)).then(() => go(3));
   });
   setupForm("form3", "code3", "msg3", HASH3, "Leider falsch.", msg => {
     msg.textContent = "Richtig! Guten Appetit …";
-    burst(200, innerWidth / 2, innerHeight / 2);
-    setTimeout(() => location.href = ZIELSEITE, 1500);
+    burst(200, innerWidth / 2, innerHeight / 2); Snd.fanfare();
+    // Handys erlauben automatische Weiterleitungen zu Google-Links oft nicht -> zusätzlich ein Button zum Antippen
+    const a = $("goLink"); a.href = ZIELSEITE; a.classList.remove("hidden");
+    setTimeout(() => location.assign(ZIELSEITE), 2500);
   });
 
 
-  go(1);
+  go(0);
 </script>
 </body>
 </html>
